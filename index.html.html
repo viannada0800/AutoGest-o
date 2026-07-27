@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoGestão - Sistema Integrado Mecânica</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans flex flex-col md:flex-row h-screen overflow-hidden">
+
+    <div class="md:hidden bg-slate-950 p-4 border-b border-slate-800 flex justify-between items-center z-50">
+        <div class="flex items-center gap-2">
+            <i data-lucide="wrench" class="text-emerald-500 w-6 h-6"></i>
+            <h1 class="text-lg font-bold text-white">Auto<span class="text-emerald-500">Gestão</span></h1>
+        </div>
+        <button onclick="toggleMenu()" class="text-slate-400 hover:text-white focus:outline-none">
+            <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <aside id="sidebar" class="hidden md:flex w-full md:w-64 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 flex-col justify-between absolute md:relative top-[61px] md:top-0 left-0 h-[calc(100vh-61px)] md:h-full z-40">
+        <div class="p-6">
+            <div class="hidden md:flex items-center gap-3 mb-8">
+                <i data-lucide="wrench" class="text-emerald-500 w-8 h-8"></i>
+                <h1 class="text-xl font-bold tracking-wider text-white">Auto<span class="text-emerald-500">Gestão</span></h1>
+            </div>
+            
+            <nav class="space-y-2">
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors bg-emerald-600 text-white">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+                </button>
+                <button onclick="switchTab('funcionarios')" id="btn-funcionarios" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                    <i data-lucide="users" class="w-5 h-5"></i> Funcionários & Ponto
+                </button>
+                <button onclick="switchTab('estoque')" id="btn-estoque" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                    <i data-lucide="package" class="w-5 h-5"></i> Controle de Estoque
+                </button>
+                <button onclick="switchTab('servicos')" id="btn-servicos" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                    <i data-lucide="file-text" class="w-5 h-5"></i> Ordens de Serviço
+                </button>
+                <button onclick="switchTab('relatorios')" id="btn-relatorios" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i> Relatórios Diários
+                </button>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-slate-800 text-xs text-slate-500 text-center hidden md:block">
+            &copy; 2026 AutoGestão Pro.
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-y-auto bg-slate-900">
+        <header class="h-16 border-b border-slate-800 flex items-center justify-between px-4 md:px-8 bg-slate-950/50 backdrop-blur shrink-0">
+            <h2 id="page-title" class="text-base md:text-lg font-semibold text-white">Dashboard</h2>
+            <div id="live-clock" class="text-xs md:text-sm font-mono text-emerald-400 bg-slate-900 px-3 py-1.5 rounded-md border border-slate-800">00:00:00</div>
+        </header>
+
+        <div class="p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+            <section id="tab-dashboard" class="tab-content block space-y-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-slate-950 p-4 md:p-6 rounded-xl border border-slate-800">
+                        <p class="text-[10px] md:text-xs font-semibold text-slate-400 uppercase">Peças em Estoque</p>
+                        <p id="dash-total-pecas" class="text-xl md:text-3xl font-bold text-white mt-2">0</p>
+                    </div>
+                    <div class="bg-slate-950 p-4 md:p-6 rounded-xl border border-slate-800">
+                        <p class="text-[10px] md:text-xs font-semibold text-slate-400 uppercase">Alertas Baixo</p>
+                        <p id="dash-alerta-estoque" class="text-xl md:text-3xl font-bold text-amber-500 mt-2">0</p>
+                    </div>
+                    <div class="bg-slate-950 p-4 md:p-6 rounded-xl border border-slate-800">
+                        <p class="text-[10px] md:text-xs font-semibold text-slate-400 uppercase">Serviços Ativos</p>
+                        <p id="dash-servicos-ativos" class="text-xl md:text-3xl font-bold text-cyan-500 mt-2">0</p>
+                    </div>
+                    <div class="bg-slate-950 p-4 md:p-6 rounded-xl border border-slate-800">
+                        <p class="text-[10px] md:text-xs font-semibold text-slate-400 uppercase">Funcionários</p>
+                        <p id="dash-total-func" class="text-xl md:text-3xl font-bold text-emerald-500 mt-2">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-funcionarios" class="tab-content hidden space-y-6">
+                <div class="flex justify-end">
+                    <button onclick="gerarRelatorioAba('funcionarios')" class="w-full md:w-auto justify-center bg-slate-800 hover:bg-slate-700 text-xs border border-slate-700 rounded-lg px-4 py-2 flex items-center gap-2 font-medium text-white transition-colors">
+                        <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Gerar Relatório de Equipe
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 h-fit">
+                        <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4 text-emerald-500"></i> Cadastrar Funcionário</h3>
+                        <form id="form-funcionario" class="space-y-4" onsubmit="cadastrarFuncionario(event)">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Nome Completo</label>
+                                <input type="text" id="func-nome" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Cargo / Função</label>
+                                <input type="text" id="func-cargo" required placeholder="Ex: Mecânico Chefe" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm py-2 px-4 rounded-lg transition-colors">Salvar Cadastro</button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-slate-950 p-6 rounded-xl border border-slate-800">
+                        <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-emerald-500"></i> Registro de Ponto & Equipe</h3>
+                        <div class="overflow-x-auto whitespace-nowrap">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase">
+                                        <th class="py-3 px-4">Funcionário</th>
+                                        <th class="py-3 px-4">Cargo</th>
+                                        <th class="py-3 px-4">Último Status</th>
+                                        <th class="py-3 px-4 text-right">Ações de Ponto</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lista-funcionarios" class="text-sm divide-y divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-estoque" class="tab-content hidden space-y-6">
+                <div class="flex justify-end">
+                    <button onclick="gerarRelatorioAba('estoque')" class="w-full md:w-auto justify-center bg-slate-800 hover:bg-slate-700 text-xs border border-slate-700 rounded-lg px-4 py-2 flex items-center gap-2 font-medium text-white transition-colors">
+                        <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Gerar Relatório de Estoque Atual
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="space-y-6">
+                        <div class="bg-slate-950 p-6 rounded-xl border border-slate-800">
+                            <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-emerald-500"></i> Entrada / Cadastrar Peça</h3>
+                            <form id="form-estoque" class="space-y-4" onsubmit="cadastrarPeca(event)">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Nome do Item</label>
+                                    <input type="text" id="peca-nome" required placeholder="Ex: Pastilha de Freio" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-400 mb-1">Qtd Inicial</label>
+                                        <input type="number" id="peca-qtd" required min="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-400 mb-1">Mín. Alerta</label>
+                                        <input type="number" id="peca-min" required min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Preço Unitário (R$)</label>
+                                    <input type="number" id="peca-preco" required step="0.01" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm py-2 px-4 rounded-lg transition-colors">Adicionar ao Estoque</button>
+                            </form>
+                        </div>
+
+                        <div class="bg-slate-950 p-6 rounded-xl border border-rose-950">
+                            <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2"><i data-lucide="minus-circle" class="w-4 h-4 text-rose-500"></i> Registrar Saída de Peça</h3>
+                            <form id="form-saida-estoque" class="space-y-4" onsubmit="registrarSaidaPeca(event)">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Selecione o Item</label>
+                                    <select id="saida-peca-id" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-400 mb-1">Qtd Mover</label>
+                                        <input type="number" id="saida-peca-qtd" required min="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-400 mb-1">Motivo / Destino</label>
+                                        <input type="text" id="saida-peca-motivo" placeholder="Ex: Uso na O.S. 101" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full bg-rose-700 hover:bg-rose-800 text-white font-medium text-sm py-2 px-4 rounded-lg transition-colors">Confirmar Saída</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-slate-950 p-6 rounded-xl border border-slate-800">
+                        <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-emerald-500"></i> Itens Armazenados</h3>
+                        <div class="overflow-x-auto whitespace-nowrap">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase">
+                                        <th class="py-3 px-4">Item</th>
+                                        <th class="py-3 px-4">Qtd</th>
+                                        <th class="py-3 px-4">Preço</th>
+                                        <th class="py-3 px-4">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lista-estoque" class="text-sm divide-y divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-servicos" class="tab-content hidden space-y-6">
+                <div class="flex justify-end">
+                    <button onclick="gerarRelatorioAba('servicos')" class="w-full md:w-auto justify-center bg-slate-800 hover:bg-slate-700 text-xs border border-slate-700 rounded-lg px-4 py-2 flex items-center gap-2 font-medium text-white transition-colors">
+                        <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Gerar Relatório de O.S. Ativas
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 h-fit">
+                        <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2"><i data-lucide="file-plus" class="w-4 h-4 text-emerald-500"></i> Abrir Nova O.S.</h3>
+                        <form id="form-servico" class="space-y-4" onsubmit="criarServico(event)">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Veículo / Modelo</label>
+                                <input type="text" id="os-veiculo" required placeholder="Ex: Civic 2021" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Descrição do Problema</label>
+                                <textarea id="os-descricao" required rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Mecânico Alocado</label>
+                                <select id="os-mecanico" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm py-2 px-4 rounded-lg transition-colors">Abrir Ordem de Serviço</button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-slate-950 p-6 rounded-xl border border-slate-800">
+                        <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-emerald-500"></i> Controle de Serviços</h3>
+                        <div class="space-y-4" id="lista-servicos"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-relatorios" class="tab-content hidden space-y-6">
+                <div class="bg-slate-950 p-6 rounded-xl border border-slate-800">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                        <div class="w-full md:w-auto">
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Escolha o dia:</label>
+                            <input type="date" id="filtro-data-relatorio" class="w-full md:w-auto bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <button onclick="buscarDadosRelatorioDiario()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm py-2 px-5 rounded-lg transition-colors flex items-center justify-center gap-2 w-full md:w-auto">
+                            <i data-lucide="search" class="w-4 h-4"></i> Gerar Relatório Consolidado
+                        </button>
+                    </div>
+                </div>
+
+                <div id="painel-resultado-relatorio" class="hidden space-y-6">
+                    <div class="flex flex-col md:flex-row gap-4 md:items-center justify-between border-l-4 border-emerald-500 bg-slate-950 p-4 rounded-r-xl">
+                        <h3 class="text-sm md:text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="file-check" class="text-emerald-400 shrink-0"></i> Relatório do Dia: <span id="txt-data-relatorio" class="text-emerald-400 font-mono"></span>
+                        </h3>
+                        <button onclick="window.print()" class="justify-center text-xs bg-slate-900 border border-slate-700 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir / Salvar PDF
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
+                            <h4 class="text-sm font-semibold text-white border-b border-slate-800 pb-2 flex items-center gap-2">
+                                <i data-lucide="clock" class="w-4 h-4 text-cyan-400"></i> Batidas de Ponto
+                            </h4>
+                            <ul id="rel-lista-pontos" class="text-xs space-y-2 divide-y divide-slate-900/60"></ul>
+                        </div>
+
+                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
+                            <h4 class="text-sm font-semibold text-white border-b border-slate-800 pb-2 flex items-center gap-2">
+                                <i data-lucide="package" class="w-4 h-4 text-amber-400"></i> Movimentação de Estoque
+                            </h4>
+                            <ul id="rel-lista-estoque" class="text-xs space-y-2 divide-y divide-slate-900/60"></ul>
+                        </div>
+
+                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
+                            <h4 class="text-sm font-semibold text-white border-b border-slate-800 pb-2 flex items-center gap-2">
+                                <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i> Atualizações de O.S.
+                            </h4>
+                            <ul id="rel-lista-servicos" class="text-xs space-y-2 divide-y divide-slate-900/60"></ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const obterDataHoje = () => new Date().toISOString().split('T')[0];
+
+        const mockInicial = {
+            funcionarios: [
+                { id: 1, nome: "Carlos Henrique", cargo: "Mecânico Chefe", statusPonto: "Ponto Fechado", ultimoRegistro: "--:--" },
+                { id: 2, nome: "Marcos Souza", cargo: "Especialista em Injeção", statusPonto: "Ponto Fechado", ultimoRegistro: "--:--" }
+            ],
+            estoque: [
+                { id: 1, nome: "Óleo Semissintético 5W30 (1L)", qtd: 24, min: 10, preco: 45.00 },
+                { id: 2, nome: "Filtro de Óleo Fram", qtd: 4, min: 5, preco: 35.00 }
+            ],
+            servicos: [
+                { id: 101, veiculo: "Toyota Corolla (BRA-2E19)", descricao: "Troca de pastilhas e fluído de freio", mecanico: "Carlos Henrique", status: "Em Execução" }
+            ],
+            historicoPonto: [],
+            historicoEstoque: [],
+            historicoServicos: []
+        };
+
+        let dados = JSON.parse(localStorage.getItem('AUTOGESTAO_DB')) || mockInicial;
+
+        function salvarNoNavegador() {
+            localStorage.setItem('AUTOGESTAO_DB', JSON.stringify(dados));
+        }
+
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const isHidden = sidebar.classList.contains('hidden');
+            if(isHidden) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+                document.getElementById('menu-icon').setAttribute('data-lucide', 'x');
+            } else {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+                document.getElementById('menu-icon').setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        setInterval(() => {
+            document.getElementById('live-clock').innerText = new Date().toLocaleTimeString('pt-BR');
+        }, 1000);
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-900');
+            });
+            document.getElementById(`btn-${tabId}`).classList.add('bg-emerald-600', 'text-white');
+
+            const titles = { dashboard: "Dashboard", funcionarios: "Controle de Funcionários", estoque: "Controle de Estoque", servicos: "Ordens de Serviço", relatorios: "Relatórios" };
+            document.getElementById('page-title').innerText = titles[tabId];
+            
+            if (window.innerWidth < 768) toggleMenu();
+
+            renderizarTudo();
+        }
+
+        function renderizarTudo() {
+            document.getElementById('dash-total-pecas').innerText = dados.estoque.reduce((acc, curr) => acc + curr.qtd, 0);
+            document.getElementById('dash-alerta-estoque').innerText = dados.estoque.filter(item => item.qtd <= item.min).length;
+            document.getElementById('dash-servicos-ativos').innerText = dados.servicos.filter(s => s.status !== 'Finalizado').length;
+            document.getElementById('dash-total-func').innerText = dados.funcionarios.length;
+
+            // Render Equipe (Modificado In/Out para Entrada/Saída)
+            const tbodyFunc = document.getElementById('lista-funcionarios');
+            const selectMecanico = document.getElementById('os-mecanico');
+            tbodyFunc.innerHTML = ''; selectMecanico.innerHTML = '';
+            dados.funcionarios.forEach(func => {
+                const bC = func.statusPonto === "Trabalhando" ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400";
+                tbodyFunc.innerHTML += `<tr>
+                    <td class="py-3 px-4 font-medium text-white">${func.nome}</td>
+                    <td class="py-3 px-4 text-slate-400">${func.cargo}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs border ${bC}">${func.statusPonto}</span></td>
+                    <td class="py-3 px-4 text-right space-x-2">
+                        <button onclick="baterPonto(${func.id}, 'Entrada')" class="text-xs bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600 hover:text-white px-2.5 py-1 rounded transition-colors font-medium">Entrada</button>
+                        <button onclick="baterPonto(${func.id}, 'Saída')" class="text-xs bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white px-2.5 py-1 rounded transition-colors font-medium">Saída</button>
+                    </td>
+                </tr>`;
+                selectMecanico.innerHTML += `<option value="${func.nome}">${func.nome}</option>`;
+            });
+
+            // Render Estoque
+            const tbodyEstoque = document.getElementById('lista-estoque');
+            const selectSaidaPeca = document.getElementById('saida-peca-id');
+            tbodyEstoque.innerHTML = ''; selectSaidaPeca.innerHTML = '';
+
+            dados.estoque.forEach(item => {
+                const isBaixo = item.qtd <= item.min;
+                tbodyEstoque.innerHTML += `<tr class="${isBaixo ? 'bg-amber-950/10' : ''}">
+                    <td class="py-3 px-4 text-white font-medium">${item.nome}</td>
+                    <td class="py-3 px-4 font-mono">${item.qtd} un</td>
+                    <td class="py-3 px-4 text-slate-400 font-mono">R$ ${item.preco.toFixed(2)}</td>
+                    <td class="py-3 px-4">${isBaixo ? '<span class="text-amber-400 text-xs font-semibold">Estoque Baixo</span>' : '<span class="text-emerald-400 text-xs">Ok</span>'}</td>
+                </tr>`;
+
+                if (item.qtd > 0) {
+                    selectSaidaPeca.innerHTML += `<option value="${item.id}">${item.nome} (Disp: ${item.qtd})</option>`;
+                }
+            });
+
+            // Render O.S. (Adicionado Em Execução e botão Excluir para O.S. finalizadas)
+            const containerServ = document.getElementById('lista-servicos');
+            containerServ.innerHTML = dados.servicos.length === 0 ? '<p class="text-slate-500 italic text-sm">Nenhuma OS.</p>' : '';
+            dados.servicos.forEach(serv => {
+                const coresStatus = {
+                    'Em Execução': 'border-cyan-500 text-cyan-400 bg-cyan-500/10',
+                    'Aguardando Peça': 'border-amber-500 text-amber-400 bg-amber-500/10',
+                    'Finalizado': 'border-emerald-500 text-emerald-400 bg-emerald-500/10'
+                };
+                const classeStatus = coresStatus[serv.status] || 'border-slate-700 text-slate-300 bg-slate-800';
+
+                containerServ.innerHTML += `<div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex justify-between items-start">
+                        <div><h4 class="text-sm font-bold text-white">${serv.veiculo}</h4><p class="text-xs text-slate-400">Mecânico: ${serv.mecanico}</p></div>
+                        <span class="text-xs px-2 py-0.5 rounded border ${classeStatus}">${serv.status}</span>
+                    </div>
+                    <p class="text-xs text-slate-300 bg-slate-900 p-2 rounded font-mono">${serv.descricao}</p>
+                    <div class="flex justify-end gap-4 text-[11px] pt-1 font-medium">
+                        ${serv.status !== 'Finalizado' ? `
+                            <button onclick="mudarStatusServico(${serv.id}, 'Em Execução')" class="text-cyan-400 hover:underline">Em Execução</button>
+                            <button onclick="mudarStatusServico(${serv.id}, 'Aguardando Peça')" class="text-amber-400 hover:underline">Aguardar Peça</button>
+                            <button onclick="mudarStatusServico(${serv.id}, 'Finalizado')" class="text-emerald-400 hover:underline">Concluir Serviço</button>
+                        ` : `
+                            <button onclick="excluirServico(${serv.id})" class="text-rose-500 hover:text-rose-400 flex items-center gap-1 bg-rose-500/10 px-2 py-1 rounded border border-rose-500/20 transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir O.S.
+                            </button>
+                        `}
+                    </div>
+                </div>`;
+            });
+
+            lucide.createIcons();
+        }
+
+        function cadastrarFuncionario(e) {
+            e.preventDefault();
+            dados.funcionarios.push({ id: Date.now(), nome: document.getElementById('func-nome').value, cargo: document.getElementById('func-cargo').value, statusPonto: "Ponto Fechado", ultimoRegistro: "--:--" });
+            document.getElementById('form-funcionario').reset();
+            salvarNoNavegador(); renderizarTudo();
+        }
+
+        function baterPonto(id, tipo) {
+            const func = dados.funcionarios.find(f => f.id === id);
+            if (func) {
+                const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                func.statusPonto = tipo === 'Entrada' ? "Trabalhando" : "Ponto Fechado";
+                func.ultimoRegistro = hora;
+                dados.historicoPonto.push({ data: obterDataHoje(), hora, funcionario: func.nome, tipo });
+                salvarNoNavegador(); renderizarTudo();
+            }
+        }
+
+        function cadastrarPeca(e) {
+            e.preventDefault();
+            const nome = document.getElementById('peca-nome').value;
+            const qtd = parseInt(document.getElementById('peca-qtd').value);
+            dados.estoque.push({ id: Date.now(), nome, qtd, min: parseInt(document.getElementById('peca-min').value), preco: parseFloat(document.getElementById('peca-preco').value) });
+            dados.historicoEstoque.push({ data: obterDataHoje(), hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), item: nome, qtdAlterada: qtd, tipo: "Entrada (Cadastro)" });
+            document.getElementById('form-estoque').reset();
+            salvarNoNavegador(); renderizarTudo();
+        }
+
+        function registrarSaidaPeca(e) {
+            e.preventDefault();
+            const idItem = parseInt(document.getElementById('saida-peca-id').value);
+            const qtdSaida = parseInt(document.getElementById('saida-peca-qtd').value);
+            const motivo = document.getElementById('saida-peca-motivo').value;
+
+            const item = dados.estoque.find(i => i.id === idItem);
+            if (!item) return;
+
+            if (qtdSaida > item.qtd) {
+                alert(`Erro: Você está tentando retirar ${qtdSaida} unidades, mas só existem ${item.qtd} disponíveis.`);
+                return;
+            }
+
+            item.qtd -= qtdSaida;
+            dados.historicoEstoque.push({ data: obterDataHoje(), hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), item: item.nome, qtdAlterada: -qtdSaida, tipo: `Saída: ${motivo}` });
+            document.getElementById('form-saida-estoque').reset();
+            salvarNoNavegador(); renderizarTudo();
+        }
+
+        function criarServico(e) {
+            e.preventDefault();
+            const veiculo = document.getElementById('os-veiculo').value;
+            dados.servicos.unshift({ id: Date.now(), veiculo, descricao: document.getElementById('os-descricao').value, mecanico: document.getElementById('os-mecanico').value, status: "Em Execução" });
+            dados.historicoServicos.push({ data: obterDataHoje(), hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), veiculo, acao: "Abertura de O.S." });
+            document.getElementById('form-servico').reset();
+            salvarNoNavegador(); renderizarTudo();
+        }
+
+        function mudarStatusServico(id, novoStatus) {
+            const serv = dados.servicos.find(s => s.id === id);
+            if (serv) {
+                serv.status = novoStatus;
+                dados.historicoServicos.push({ data: obterDataHoje(), hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), veiculo: serv.veiculo, acao: `Status: ${novoStatus}` });
+                salvarNoNavegador(); renderizarTudo();
+            }
+        }
+
+        // NOVO: Função para apagar a O.S. depois de terminada
+        function excluirServico(id) {
+            if(confirm("Tem certeza que deseja remover esta ordem de serviço finalizada da lista?")) {
+                dados.servicos = dados.servicos.filter(s => s.id !== id);
+                salvarNoNavegador();
+                renderizarTudo();
+            }
+        }
+
+        function gerarRelatorioAba(tipo) {
+            let t = `--- RESUMO ---\n`;
+            if (tipo === 'funcionarios') dados.funcionarios.forEach(f => t += `${f.nome}: ${f.statusPonto}\n`);
+            if (tipo === 'estoque') dados.estoque.forEach(i => t += `${i.nome}: ${i.qtd}un\n`);
+            if (tipo === 'servicos') dados.servicos.forEach(s => t += `${s.veiculo}: ${s.status}\n`);
+            alert(t);
+        }
+
+        function buscarDadosRelatorioDiario() {
+            const dataSel = document.getElementById('filtro-data-relatorio').value;
+            if(!dataSel) return alert("Selecione uma data.");
+            const p = dataSel.split('-'); document.getElementById('txt-data-relatorio').innerText = `${p[2]}/${p[1]}/${p[0]}`;
+
+            const pontos = dados.historicoPonto.filter(x => x.data === dataSel);
+            document.getElementById('rel-lista-pontos').innerHTML = pontos.length === 0 ? '<li class="text-slate-500 italic">Nenhum registro</li>' : pontos.map(x => `<li>[${x.hora}] ${x.funcionario} - ${x.tipo}</li>`).join('');
+
+            const est = dados.historicoEstoque.filter(x => x.data === dataSel);
+            document.getElementById('rel-lista-estoque').innerHTML = est.length === 0 ? '<li class="text-slate-500 italic">Nenhum registro</li>' : est.map(x => `<li>[${x.hora}] ${x.item}: <span class="${x.qtdAlterada < 0 ? 'text-rose-400':'text-emerald-400'} font-medium">${x.qtdAlterada > 0 ? '+':''}${x.qtdAlterada} un</span> (${x.tipo})</li>`).join('');
+
+            const srv = dados.historicoServicos.filter(x => x.data === dataSel);
+            document.getElementById('rel-lista-servicos').innerHTML = srv.length === 0 ? '<li class="text-slate-500 italic">Nenhum registro</li>' : srv.map(x => `<li>[${x.hora}] ${x.veiculo}: ${x.acao}</li>`).join('');
+
+            document.getElementById('painel-resultado-relatorio').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        window.onload = () => {
+            document.getElementById('filtro-data-relatorio').value = obterDataHoje();
+            renderizarTudo();
+        };
+    </script>
+</body>
+</html>
